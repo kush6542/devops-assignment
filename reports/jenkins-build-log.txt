@@ -1,0 +1,743 @@
+Started by user unknown or anonymous
+Obtained Jenkinsfile from git file:///workspace-repo
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/aceest-fitness-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/aceest-fitness-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///workspace-repo # timeout=10
+Fetching upstream changes from file:///workspace-repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///workspace-repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 92bbbf459461f95790909dfc2563cb151d27410f (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 92bbbf459461f95790909dfc2563cb151d27410f # timeout=10
+Commit message: "docs: add Assignment 2 report, README updates and Jenkins deleteDir fix"
+ > git rev-list --no-walk f019a43bc209e4e01fa9d83db7e6e55c23f6e4fc # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout Code)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/aceest-fitness-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///workspace-repo # timeout=10
+Fetching upstream changes from file:///workspace-repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///workspace-repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 92bbbf459461f95790909dfc2563cb151d27410f (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 92bbbf459461f95790909dfc2563cb151d27410f # timeout=10
+Commit message: "docs: add Assignment 2 report, README updates and Jenkins deleteDir fix"
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
++ git describe --tags --exact-match
++ echo 3.0.0
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Install & Lint)
+[Pipeline] sh
++ python3 -m venv venv
++ . venv/bin/activate
++ deactivate nondestructive
++ [ -n  ]
++ [ -n  ]
++ hash -r
++ [ -n  ]
++ unset VIRTUAL_ENV
++ unset VIRTUAL_ENV_PROMPT
++ [ ! nondestructive = nondestructive ]
++ uname
++ export VIRTUAL_ENV=/var/jenkins_home/workspace/aceest-fitness-pipeline/venv
++ _OLD_VIRTUAL_PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/var/jenkins_home/workspace/aceest-fitness-pipeline/venv/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ export PATH
++ VIRTUAL_ENV_PROMPT=venv
++ export VIRTUAL_ENV_PROMPT
++ [ -n  ]
++ [ -z  ]
++ _OLD_VIRTUAL_PS1=# 
++ PS1=(venv) # 
++ export PS1
++ hash -r
++ pip install --upgrade pip -q
++ pip install -r requirements-dev.txt -q
++ python -m py_compile app.py ACEest_Fitness.py
++ flake8 app.py ACEest_Fitness.py tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
+0
++ flake8 app.py ACEest_Fitness.py tests/ --count --max-complexity=10 --max-line-length=127 --statistics
+0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Unit Tests & Artifacts)
+[Pipeline] sh
++ . venv/bin/activate
++ deactivate nondestructive
++ [ -n  ]
++ [ -n  ]
++ hash -r
++ [ -n  ]
++ unset VIRTUAL_ENV
++ unset VIRTUAL_ENV_PROMPT
++ [ ! nondestructive = nondestructive ]
++ uname
++ export VIRTUAL_ENV=/var/jenkins_home/workspace/aceest-fitness-pipeline/venv
++ _OLD_VIRTUAL_PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/var/jenkins_home/workspace/aceest-fitness-pipeline/venv/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ export PATH
++ VIRTUAL_ENV_PROMPT=venv
++ export VIRTUAL_ENV_PROMPT
++ [ -n  ]
++ [ -z  ]
++ _OLD_VIRTUAL_PS1=# 
++ PS1=(venv) # 
++ export PS1
++ hash -r
++ pytest tests/ -v --junitxml=test-results.xml --cov=app --cov-report=xml:coverage.xml --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.2.2, pluggy-1.7.0 -- /var/jenkins_home/workspace/aceest-fitness-pipeline/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /var/jenkins_home/workspace/aceest-fitness-pipeline
+plugins: cov-5.0.0
+collecting ... collected 60 items
+
+tests/test_app.py::test_home_route PASSED                                [  1%]
+tests/test_app.py::test_get_programs PASSED                              [  3%]
+tests/test_app.py::test_calc_calories_success PASSED                     [  5%]
+tests/test_app.py::test_calc_calories_bad_program PASSED                 [  6%]
+tests/test_app.py::test_save_and_fetch_client PASSED                     [  8%]
+tests/test_app.py::test_list_clients PASSED                              [ 10%]
+tests/test_app.py::test_client_not_found PASSED                          [ 11%]
+tests/test_app.py::test_log_and_get_adherence PASSED                     [ 13%]
+tests/test_app.py::test_invalid_adherence_val PASSED                     [ 15%]
+tests/test_app.py::test_home_reports_version PASSED                      [ 16%]
+tests/test_app.py::test_programs_have_workout_and_diet PASSED            [ 18%]
+tests/test_app.py::test_calc_calories_each_program[Fat Loss (FL)-22] PASSED [ 20%]
+tests/test_app.py::test_calc_calories_each_program[Muscle Gain (MG)-35] PASSED [ 21%]
+tests/test_app.py::test_calc_calories_each_program[Beginner (BG)-26] PASSED [ 23%]
+tests/test_app.py::test_calc_calories_accepts_numeric_string PASSED      [ 25%]
+tests/test_app.py::test_calc_calories_invalid_input[payload0] PASSED     [ 26%]
+tests/test_app.py::test_calc_calories_invalid_input[payload1] PASSED     [ 28%]
+tests/test_app.py::test_calc_calories_invalid_input[payload2] PASSED     [ 30%]
+tests/test_app.py::test_calc_calories_invalid_input[payload3] PASSED     [ 31%]
+tests/test_app.py::test_calc_calories_invalid_input[payload4] PASSED     [ 33%]
+tests/test_app.py::test_calc_calories_invalid_input[payload5] PASSED     [ 35%]
+tests/test_app.py::test_add_client_without_weight PASSED                 [ 36%]
+tests/test_app.py::test_add_client_updates_existing PASSED               [ 38%]
+tests/test_app.py::test_add_client_invalid_input[payload0] PASSED        [ 40%]
+tests/test_app.py::test_add_client_invalid_input[payload1] PASSED        [ 41%]
+tests/test_app.py::test_add_client_invalid_input[payload2] PASSED        [ 43%]
+tests/test_app.py::test_add_client_invalid_input[payload3] PASSED        [ 45%]
+tests/test_app.py::test_add_client_invalid_input[payload4] PASSED        [ 46%]
+tests/test_app.py::test_add_client_invalid_input[payload5] PASSED        [ 48%]
+tests/test_app.py::test_log_adherence_boundaries[0] PASSED               [ 50%]
+tests/test_app.py::test_log_adherence_boundaries[100] PASSED             [ 51%]
+tests/test_app.py::test_log_adherence_invalid_input[payload0] PASSED     [ 53%]
+tests/test_app.py::test_log_adherence_invalid_input[payload1] PASSED     [ 55%]
+tests/test_app.py::test_log_adherence_invalid_input[payload2] PASSED     [ 56%]
+tests/test_app.py::test_log_adherence_invalid_input[payload3] PASSED     [ 58%]
+tests/test_app.py::test_log_adherence_invalid_input[payload4] PASSED     [ 60%]
+tests/test_app.py::test_bmi_categories[175-50-Underweight] PASSED        [ 61%]
+tests/test_app.py::test_bmi_categories[175-68-Normal] PASSED             [ 63%]
+tests/test_app.py::test_bmi_categories[175-85-Overweight] PASSED         [ 65%]
+tests/test_app.py::test_bmi_categories[175-100-Obese] PASSED             [ 66%]
+tests/test_app.py::test_bmi_invalid_input[payload0] PASSED               [ 68%]
+tests/test_app.py::test_bmi_invalid_input[payload1] PASSED               [ 70%]
+tests/test_app.py::test_bmi_invalid_input[payload2] PASSED               [ 71%]
+tests/test_app.py::test_bmi_invalid_input[payload3] PASSED               [ 73%]
+tests/test_app.py::test_bmi_invalid_input[payload4] PASSED               [ 75%]
+tests/test_app.py::test_log_and_fetch_workouts PASSED                    [ 76%]
+tests/test_app.py::test_workouts_invalid_input[payload0] PASSED          [ 78%]
+tests/test_app.py::test_workouts_invalid_input[payload1] PASSED          [ 80%]
+tests/test_app.py::test_workouts_invalid_input[payload2] PASSED          [ 81%]
+tests/test_app.py::test_log_and_fetch_metrics_syncs_client_weight PASSED [ 83%]
+tests/test_app.py::test_metrics_invalid_input[payload0] PASSED           [ 85%]
+tests/test_app.py::test_metrics_invalid_input[payload1] PASSED           [ 86%]
+tests/test_app.py::test_metrics_invalid_input[payload2] PASSED           [ 88%]
+tests/test_app.py::test_health_and_version_endpoints PASSED              [ 90%]
+tests/test_app.py::test_membership_get_and_update PASSED                 [ 91%]
+tests/test_app.py::test_membership_validation_and_not_found PASSED       [ 93%]
+tests/test_app.py::test_client_summary_aggregation PASSED                [ 95%]
+tests/test_app.py::test_client_summary_not_found PASSED                  [ 96%]
+tests/test_app.py::test_recommend_program_by_goal_and_bmi PASSED         [ 98%]
+tests/test_app.py::test_recommend_program_not_found_and_underweight PASSED [100%]
+
+- generated xml file: /var/jenkins_home/workspace/aceest-fitness-pipeline/test-results.xml -
+
+---------- coverage: platform linux, python 3.13.5-final-0 -----------
+Name     Stmts   Miss  Cover   Missing
+--------------------------------------
+app.py     328      6    98%   68, 172, 207-208, 469, 651
+--------------------------------------
+TOTAL      328      6    98%
+Coverage XML written to file coverage.xml
+
+============================== 60 passed in 1.35s ==============================
+Post stage
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (SonarQube Analysis & Quality Gate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
++ sonar-scanner -Dsonar.host.url=http://sonarqube:9000 -Dsonar.login=sqa_f9d7246379183396fe80b3f23dbf6695d7e699bd -Dsonar.projectVersion=3.0.0
+14:40:22.883 INFO  Scanner configuration file: /opt/sonar-scanner/conf/sonar-scanner.properties
+14:40:22.886 INFO  Project root configuration file: /var/jenkins_home/workspace/aceest-fitness-pipeline/sonar-project.properties
+14:40:22.901 INFO  SonarScanner CLI 6.2.1.4610
+14:40:22.903 INFO  Java 17.0.12 Eclipse Adoptium (64-bit)
+14:40:22.903 INFO  Linux 7.0.14-linuxkit amd64
+14:40:22.932 INFO  User cache: /root/.sonar/cache
+14:40:23.492 INFO  Communicating with SonarQube Server 9.9.8.100196
+14:40:23.918 INFO  Load global settings
+14:40:24.081 INFO  Load global settings (done) | time=164ms
+14:40:24.083 INFO  Server id: 147B411E-AaInssbFzlUlCGKpYmtZ
+14:40:24.088 INFO  User cache: /root/.sonar/cache
+14:40:24.092 INFO  Load/download plugins
+14:40:24.092 INFO  Load plugins index
+14:40:24.139 INFO  Load plugins index (done) | time=47ms
+14:40:24.286 INFO  Load/download plugins (done) | time=194ms
+14:40:25.070 INFO  Process project properties
+14:40:25.083 INFO  Process project properties (done) | time=13ms
+14:40:25.088 INFO  Execute project builders
+14:40:25.091 INFO  Execute project builders (done) | time=3ms
+14:40:25.096 INFO  Project key: aceest-fitness
+14:40:25.097 INFO  Base dir: /var/jenkins_home/workspace/aceest-fitness-pipeline
+14:40:25.097 INFO  Working dir: /var/jenkins_home/workspace/aceest-fitness-pipeline/.scannerwork
+14:40:25.112 INFO  Load project settings for component key: 'aceest-fitness'
+14:40:25.146 INFO  Load project settings for component key: 'aceest-fitness' (done) | time=34ms
+14:40:25.306 INFO  Load quality profiles
+14:40:25.373 INFO  Load quality profiles (done) | time=67ms
+14:40:25.382 INFO  Load active rules
+14:40:27.290 INFO  Load active rules (done) | time=1908ms
+14:40:27.295 INFO  Load analysis cache
+14:40:27.312 INFO  Load analysis cache | time=17ms
+14:40:27.385 INFO  Load project repositories
+14:40:27.403 INFO  Load project repositories (done) | time=18ms
+14:40:27.454 INFO  Indexing files...
+14:40:27.455 INFO  Project configuration:
+14:40:27.455 INFO    Excluded sources: venv/**, .venv/**, k8s/**, docs/**, scripts/**, reports/**
+14:40:27.634 INFO  4 files indexed
+14:40:27.635 INFO  0 files ignored because of inclusion/exclusion patterns
+14:40:27.635 INFO  2 files ignored because of scm ignore settings
+14:40:27.638 INFO  Quality profile for py: Sonar way
+14:40:27.638 INFO  ------------- Run sensors on module ACEest Fitness & Gym API
+14:40:27.757 INFO  Load metrics repository
+14:40:27.794 INFO  Load metrics repository (done) | time=37ms
+14:40:29.975 INFO  Sensor Python Sensor [python]
+14:40:29.979 WARN  No explicit support for version 3.11. Python version has been set to 3.10.
+14:40:29.979 WARN  No explicit support for version 3.12. Python version has been set to 3.10.
+14:40:30.002 INFO  Starting global symbols computation
+14:40:30.008 INFO  2 source files to be analyzed
+14:40:30.927 INFO  2/2 source files have been analyzed
+14:40:31.603 INFO  Starting rules execution
+14:40:31.611 INFO  4 source files to be analyzed
+14:40:35.194 INFO  4/4 source files have been analyzed
+14:40:35.195 INFO  The Python analyzer was able to leverage cached data from previous analyses for 0 out of 4 files. These files were not parsed.
+14:40:35.195 INFO  Sensor Python Sensor [python] (done) | time=5221ms
+14:40:35.195 INFO  Sensor Cobertura Sensor for Python coverage [python]
+14:40:35.265 INFO  Python test coverage
+14:40:35.268 INFO  Parsing report '/var/jenkins_home/workspace/aceest-fitness-pipeline/coverage.xml'
+14:40:35.353 INFO  Sensor Cobertura Sensor for Python coverage [python] (done) | time=158ms
+14:40:35.354 INFO  Sensor PythonXUnitSensor [python]
+14:40:35.416 INFO  Processing report '/var/jenkins_home/workspace/aceest-fitness-pipeline/test-results.xml'
+14:40:35.430 INFO  Sensor PythonXUnitSensor [python] (done) | time=76ms
+14:40:35.431 INFO  Sensor JaCoCo XML Report Importer [jacoco]
+14:40:35.432 INFO  'sonar.coverage.jacoco.xmlReportPaths' is not defined. Using default locations: target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,build/reports/jacoco/test/jacocoTestReport.xml
+14:40:35.433 INFO  No report imported, no coverage information will be imported by JaCoCo XML Report Importer
+14:40:35.433 INFO  Sensor JaCoCo XML Report Importer [jacoco] (done) | time=3ms
+14:40:35.433 INFO  Sensor CSS Rules [javascript]
+14:40:35.434 INFO  No CSS, PHP, HTML or VueJS files are found in the project. CSS analysis is skipped.
+14:40:35.434 INFO  Sensor CSS Rules [javascript] (done) | time=1ms
+14:40:35.434 INFO  Sensor C# Project Type Information [csharp]
+14:40:35.435 INFO  Sensor C# Project Type Information [csharp] (done) | time=1ms
+14:40:35.436 INFO  Sensor C# Analysis Log [csharp]
+14:40:35.454 INFO  Sensor C# Analysis Log [csharp] (done) | time=18ms
+14:40:35.454 INFO  Sensor C# Properties [csharp]
+14:40:35.455 INFO  Sensor C# Properties [csharp] (done) | time=1ms
+14:40:35.455 INFO  Sensor HTML [web]
+14:40:35.457 INFO  Sensor HTML [web] (done) | time=2ms
+14:40:35.458 INFO  Sensor TextAndSecretsSensor [text]
+14:40:35.470 INFO  4 source files to be analyzed
+14:40:35.572 INFO  4/4 source files have been analyzed
+14:40:35.573 INFO  Sensor TextAndSecretsSensor [text] (done) | time=115ms
+14:40:35.573 INFO  Sensor VB.NET Project Type Information [vbnet]
+14:40:35.574 INFO  Sensor VB.NET Project Type Information [vbnet] (done) | time=1ms
+14:40:35.574 INFO  Sensor VB.NET Analysis Log [vbnet]
+14:40:35.592 INFO  Sensor VB.NET Analysis Log [vbnet] (done) | time=18ms
+14:40:35.593 INFO  Sensor VB.NET Properties [vbnet]
+14:40:35.593 INFO  Sensor VB.NET Properties [vbnet] (done) | time=0ms
+14:40:35.593 INFO  Sensor IaC Docker Sensor [iac]
+14:40:35.597 INFO  0 source files to be analyzed
+14:40:35.672 INFO  0/0 source files have been analyzed
+14:40:35.673 INFO  Sensor IaC Docker Sensor [iac] (done) | time=80ms
+14:40:35.681 INFO  ------------- Run sensors on project
+14:40:35.806 INFO  Sensor Analysis Warnings import [csharp]
+14:40:35.808 INFO  Sensor Analysis Warnings import [csharp] (done) | time=1ms
+14:40:35.808 INFO  Sensor Zero Coverage Sensor
+14:40:35.810 INFO  Sensor Zero Coverage Sensor (done) | time=2ms
+14:40:35.828 INFO  CPD Executor 1 file had no CPD blocks
+14:40:35.828 INFO  CPD Executor Calculating CPD for 1 file
+14:40:35.847 INFO  CPD Executor CPD calculation finished (done) | time=17ms
+14:40:35.971 INFO  Analysis report generated in 120ms, dir size=218.0 kB
+14:40:36.032 INFO  Analysis report compressed in 61ms, zip size=63.6 kB
+14:40:36.094 INFO  Analysis report uploaded in 61ms
+14:40:36.095 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://sonarqube:9000/dashboard?id=aceest-fitness
+14:40:36.095 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+14:40:36.095 INFO  More about the report processing at http://sonarqube:9000/api/ce/task?id=AaInwC7kzlUlCGKpYwm7
+14:40:36.111 INFO  Analysis total time: 11.627 s
+14:40:36.115 INFO  EXECUTION SUCCESS
+14:40:36.117 INFO  Total time: 13.236s
+[Pipeline] sh
++ python3 -c 
+import json, os, time, urllib.request, base64
+url = os.environ["SONAR_URL"].rstrip("/")
+tok = os.environ["ACTIVE_SONAR_TOKEN"]
+auth = base64.b64encode(f"{tok}:".encode()).decode()
+headers = {"Authorization": f"Basic {auth}"}
+for _ in range(15):
+    req = urllib.request.Request(f"{url}/api/qualitygates/project_status?projectKey=aceest-fitness", headers=headers)
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode())
+    status = data["projectStatus"]["status"]
+    print("SonarQube Quality Gate status:", status)
+    if status == "OK":
+        raise SystemExit(0)
+    if status in ("ERROR", "WARN"):
+        raise SystemExit(f"Quality Gate failed: {status}")
+    time.sleep(2)
+raise SystemExit("Timed out waiting for SonarQube Quality Gate")
+
+SonarQube Quality Gate status: OK
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Docker Images)
+[Pipeline] sh
++ docker build --target test --build-arg APP_VERSION=3.0.0 -t aceest-fitness:test-4 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon    108kB
+Step 1/15 : FROM python:3.11-slim AS base
+ ---> 7032841967d0
+Step 2/15 : ARG APP_VERSION=3.0.0
+ ---> Running in 01ad64c5ba6c
+ ---> Removed intermediate container 01ad64c5ba6c
+ ---> 14d12344d004
+Step 3/15 : ARG APP_VARIANT=stable
+ ---> Running in eeb65361c16a
+ ---> Removed intermediate container eeb65361c16a
+ ---> ae6f11efebe6
+Step 4/15 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PIP_NO_CACHE_DIR=1     PIP_DISABLE_PIP_VERSION_CHECK=1     ACEEST_DB=/app/data/aceest_fitness.db     APP_VERSION=${APP_VERSION}     APP_VARIANT=${APP_VARIANT}
+ ---> Running in 0a85e0c8ff1c
+ ---> Removed intermediate container 0a85e0c8ff1c
+ ---> bf81d055c659
+Step 5/15 : WORKDIR /app
+ ---> Running in 74fb9122ec48
+ ---> Removed intermediate container 74fb9122ec48
+ ---> bdcc8024131f
+Step 6/15 : RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data && chown appuser:appuser /app/data
+ ---> Running in 5ac046dc8d67
+ ---> Removed intermediate container 5ac046dc8d67
+ ---> af7442e7dd40
+Step 7/15 : COPY requirements.txt .
+ ---> ca3157255a49
+Step 8/15 : RUN pip install -r requirements.txt
+ ---> Running in d762c8700fe6
+Collecting Flask==3.0.3 (from -r requirements.txt (line 1))
+  Downloading flask-3.0.3-py3-none-any.whl.metadata (3.2 kB)
+Collecting gunicorn==22.0.0 (from -r requirements.txt (line 2))
+  Downloading gunicorn-22.0.0-py3-none-any.whl.metadata (4.4 kB)
+Collecting Werkzeug>=3.0.0 (from Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+Collecting Jinja2>=3.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting itsdangerous>=2.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+Collecting click>=8.1.3 (from Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting blinker>=1.6.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+Requirement already satisfied: packaging in /usr/local/lib/python3.11/site-packages (from gunicorn==22.0.0->-r requirements.txt (line 2)) (26.4)
+Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->Flask==3.0.3->-r requirements.txt (line 1))
+  Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Downloading flask-3.0.3-py3-none-any.whl (101 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 101.7/101.7 kB 2.6 MB/s eta 0:00:00
+Downloading gunicorn-22.0.0-py3-none-any.whl (84 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.4/84.4 kB 22.0 MB/s eta 0:00:00
+Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 18.4 MB/s eta 0:00:00
+Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 34.1 MB/s eta 0:00:00
+Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 228.7/228.7 kB 30.3 MB/s eta 0:00:00
+Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Installing collected packages: MarkupSafe, itsdangerous, gunicorn, click, blinker, Werkzeug, Jinja2, Flask
+Successfully installed Flask-3.0.3 Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 gunicorn-22.0.0 itsdangerous-2.2.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+[0m ---> Removed intermediate container d762c8700fe6
+ ---> 14f4734fcf71
+Step 9/15 : COPY app.py ACEest_Fitness.py ./
+ ---> 1be915bcfbe9
+Step 10/15 : FROM base AS test
+ ---> 1be915bcfbe9
+Step 11/15 : COPY requirements-dev.txt .
+ ---> 8ca9392c8b80
+Step 12/15 : RUN pip install -r requirements-dev.txt
+ ---> Running in 69d4dd9933aa
+Requirement already satisfied: Flask==3.0.3 in /usr/local/lib/python3.11/site-packages (from -r requirements.txt (line 1)) (3.0.3)
+Requirement already satisfied: gunicorn==22.0.0 in /usr/local/lib/python3.11/site-packages (from -r requirements.txt (line 2)) (22.0.0)
+Collecting pytest==8.2.2 (from -r requirements-dev.txt (line 2))
+  Downloading pytest-8.2.2-py3-none-any.whl.metadata (7.6 kB)
+Collecting pytest-cov==5.0.0 (from -r requirements-dev.txt (line 3))
+  Downloading pytest_cov-5.0.0-py3-none-any.whl.metadata (27 kB)
+Collecting flake8==7.1.0 (from -r requirements-dev.txt (line 4))
+  Downloading flake8-7.1.0-py2.py3-none-any.whl.metadata (3.8 kB)
+Requirement already satisfied: Werkzeug>=3.0.0 in /usr/local/lib/python3.11/site-packages (from Flask==3.0.3->-r requirements.txt (line 1)) (3.1.9)
+Requirement already satisfied: Jinja2>=3.1.2 in /usr/local/lib/python3.11/site-packages (from Flask==3.0.3->-r requirements.txt (line 1)) (3.1.6)
+Requirement already satisfied: itsdangerous>=2.1.2 in /usr/local/lib/python3.11/site-packages (from Flask==3.0.3->-r requirements.txt (line 1)) (2.2.0)
+Requirement already satisfied: click>=8.1.3 in /usr/local/lib/python3.11/site-packages (from Flask==3.0.3->-r requirements.txt (line 1)) (8.5.1)
+Requirement already satisfied: blinker>=1.6.2 in /usr/local/lib/python3.11/site-packages (from Flask==3.0.3->-r requirements.txt (line 1)) (1.9.0)
+Requirement already satisfied: packaging in /usr/local/lib/python3.11/site-packages (from gunicorn==22.0.0->-r requirements.txt (line 2)) (26.4)
+Collecting iniconfig (from pytest==8.2.2->-r requirements-dev.txt (line 2))
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting pluggy<2.0,>=1.5 (from pytest==8.2.2->-r requirements-dev.txt (line 2))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting coverage>=5.2.1 (from coverage[toml]>=5.2.1->pytest-cov==5.0.0->-r requirements-dev.txt (line 3))
+  Downloading coverage-7.17.5-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+Collecting mccabe<0.8.0,>=0.7.0 (from flake8==7.1.0->-r requirements-dev.txt (line 4))
+  Downloading mccabe-0.7.0-py2.py3-none-any.whl.metadata (5.0 kB)
+Collecting pycodestyle<2.13.0,>=2.12.0 (from flake8==7.1.0->-r requirements-dev.txt (line 4))
+  Downloading pycodestyle-2.12.1-py2.py3-none-any.whl.metadata (4.5 kB)
+Collecting pyflakes<3.3.0,>=3.2.0 (from flake8==7.1.0->-r requirements-dev.txt (line 4))
+  Downloading pyflakes-3.2.0-py2.py3-none-any.whl.metadata (3.5 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.11/site-packages (from Jinja2>=3.1.2->Flask==3.0.3->-r requirements.txt (line 1)) (3.0.4)
+Downloading pytest-8.2.2-py3-none-any.whl (339 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 339.9/339.9 kB 5.4 MB/s eta 0:00:00
+Downloading pytest_cov-5.0.0-py3-none-any.whl (21 kB)
+Downloading flake8-7.1.0-py2.py3-none-any.whl (57 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.6/57.6 kB 168.4 MB/s eta 0:00:00
+Downloading coverage-7.17.5-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (264 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 264.4/264.4 kB 50.2 MB/s eta 0:00:00
+Downloading mccabe-0.7.0-py2.py3-none-any.whl (7.3 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pycodestyle-2.12.1-py2.py3-none-any.whl (31 kB)
+Downloading pyflakes-3.2.0-py2.py3-none-any.whl (62 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.7/62.7 kB 56.0 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Installing collected packages: pyflakes, pycodestyle, pluggy, mccabe, iniconfig, coverage, pytest, flake8, pytest-cov
+Successfully installed coverage-7.17.5 flake8-7.1.0 iniconfig-2.3.1 mccabe-0.7.0 pluggy-1.7.0 pycodestyle-2.12.1 pyflakes-3.2.0 pytest-8.2.2 pytest-cov-5.0.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+[0m ---> Removed intermediate container 69d4dd9933aa
+ ---> 732e006efc4d
+Step 13/15 : COPY tests/ tests/
+ ---> cad6a0057c3b
+Step 14/15 : USER appuser
+ ---> Running in c626e9dab1e2
+ ---> Removed intermediate container c626e9dab1e2
+ ---> e3fba925809d
+Step 15/15 : CMD ["pytest", "tests/", "-v", "-p", "no:cacheprovider"]
+ ---> Running in f7439261e642
+ ---> Removed intermediate container f7439261e642
+ ---> 10d594d76474
+Successfully built 10d594d76474
+Successfully tagged aceest-fitness:test-4
++ docker build --target runtime --build-arg APP_VERSION=3.0.0 -t localhost:5001/aceest-fitness:v3.0.0 -t localhost:5001/aceest-fitness:latest -t aceest-fitness:v3.0.0 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon    108kB
+Step 1/20 : FROM python:3.11-slim AS base
+ ---> 7032841967d0
+Step 2/20 : ARG APP_VERSION=3.0.0
+ ---> Using cache
+ ---> 14d12344d004
+Step 3/20 : ARG APP_VARIANT=stable
+ ---> Using cache
+ ---> ae6f11efebe6
+Step 4/20 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PIP_NO_CACHE_DIR=1     PIP_DISABLE_PIP_VERSION_CHECK=1     ACEEST_DB=/app/data/aceest_fitness.db     APP_VERSION=${APP_VERSION}     APP_VARIANT=${APP_VARIANT}
+ ---> Using cache
+ ---> bf81d055c659
+Step 5/20 : WORKDIR /app
+ ---> Using cache
+ ---> bdcc8024131f
+Step 6/20 : RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data && chown appuser:appuser /app/data
+ ---> Using cache
+ ---> af7442e7dd40
+Step 7/20 : COPY requirements.txt .
+ ---> Using cache
+ ---> ca3157255a49
+Step 8/20 : RUN pip install -r requirements.txt
+ ---> Using cache
+ ---> 14f4734fcf71
+Step 9/20 : COPY app.py ACEest_Fitness.py ./
+ ---> Using cache
+ ---> 1be915bcfbe9
+Step 10/20 : FROM base AS test
+ ---> 1be915bcfbe9
+Step 11/20 : COPY requirements-dev.txt .
+ ---> Using cache
+ ---> 8ca9392c8b80
+Step 12/20 : RUN pip install -r requirements-dev.txt
+ ---> Using cache
+ ---> 732e006efc4d
+Step 13/20 : COPY tests/ tests/
+ ---> Using cache
+ ---> cad6a0057c3b
+Step 14/20 : USER appuser
+ ---> Using cache
+ ---> e3fba925809d
+Step 15/20 : CMD ["pytest", "tests/", "-v", "-p", "no:cacheprovider"]
+ ---> Using cache
+ ---> 10d594d76474
+Step 16/20 : FROM base AS runtime
+ ---> 1be915bcfbe9
+Step 17/20 : USER appuser
+ ---> Running in 1bb338bfc939
+ ---> Removed intermediate container 1bb338bfc939
+ ---> 7a26e0cbb58d
+Step 18/20 : EXPOSE 5000
+ ---> Running in e5a0a9acb318
+ ---> Removed intermediate container e5a0a9acb318
+ ---> b955abfd2fe5
+Step 19/20 : HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/')" || exit 1
+ ---> Running in e6c4d4f71032
+ ---> Removed intermediate container e6c4d4f71032
+ ---> 2d69d8d0887e
+Step 20/20 : CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "ACEest_Fitness:app"]
+ ---> Running in e9920f0e0548
+ ---> Removed intermediate container e9920f0e0548
+ ---> c6f493cc4c56
+Successfully built c6f493cc4c56
+Successfully tagged localhost:5001/aceest-fitness:v3.0.0
+Successfully tagged localhost:5001/aceest-fitness:latest
+Successfully tagged aceest-fitness:v3.0.0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test in Container)
+[Pipeline] sh
++ docker run --rm aceest-fitness:test-4
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.2.2, pluggy-1.7.0 -- /usr/local/bin/python3.11
+rootdir: /app
+plugins: cov-5.0.0
+collecting ... collected 60 items
+
+tests/test_app.py::test_home_route PASSED                                [  1%]
+tests/test_app.py::test_get_programs PASSED                              [  3%]
+tests/test_app.py::test_calc_calories_success PASSED                     [  5%]
+tests/test_app.py::test_calc_calories_bad_program PASSED                 [  6%]
+tests/test_app.py::test_save_and_fetch_client PASSED                     [  8%]
+tests/test_app.py::test_list_clients PASSED                              [ 10%]
+tests/test_app.py::test_client_not_found PASSED                          [ 11%]
+tests/test_app.py::test_log_and_get_adherence PASSED                     [ 13%]
+tests/test_app.py::test_invalid_adherence_val PASSED                     [ 15%]
+tests/test_app.py::test_home_reports_version PASSED                      [ 16%]
+tests/test_app.py::test_programs_have_workout_and_diet PASSED            [ 18%]
+tests/test_app.py::test_calc_calories_each_program[Fat Loss (FL)-22] PASSED [ 20%]
+tests/test_app.py::test_calc_calories_each_program[Muscle Gain (MG)-35] PASSED [ 21%]
+tests/test_app.py::test_calc_calories_each_program[Beginner (BG)-26] PASSED [ 23%]
+tests/test_app.py::test_calc_calories_accepts_numeric_string PASSED      [ 25%]
+tests/test_app.py::test_calc_calories_invalid_input[payload0] PASSED     [ 26%]
+tests/test_app.py::test_calc_calories_invalid_input[payload1] PASSED     [ 28%]
+tests/test_app.py::test_calc_calories_invalid_input[payload2] PASSED     [ 30%]
+tests/test_app.py::test_calc_calories_invalid_input[payload3] PASSED     [ 31%]
+tests/test_app.py::test_calc_calories_invalid_input[payload4] PASSED     [ 33%]
+tests/test_app.py::test_calc_calories_invalid_input[payload5] PASSED     [ 35%]
+tests/test_app.py::test_add_client_without_weight PASSED                 [ 36%]
+tests/test_app.py::test_add_client_updates_existing PASSED               [ 38%]
+tests/test_app.py::test_add_client_invalid_input[payload0] PASSED        [ 40%]
+tests/test_app.py::test_add_client_invalid_input[payload1] PASSED        [ 41%]
+tests/test_app.py::test_add_client_invalid_input[payload2] PASSED        [ 43%]
+tests/test_app.py::test_add_client_invalid_input[payload3] PASSED        [ 45%]
+tests/test_app.py::test_add_client_invalid_input[payload4] PASSED        [ 46%]
+tests/test_app.py::test_add_client_invalid_input[payload5] PASSED        [ 48%]
+tests/test_app.py::test_log_adherence_boundaries[0] PASSED               [ 50%]
+tests/test_app.py::test_log_adherence_boundaries[100] PASSED             [ 51%]
+tests/test_app.py::test_log_adherence_invalid_input[payload0] PASSED     [ 53%]
+tests/test_app.py::test_log_adherence_invalid_input[payload1] PASSED     [ 55%]
+tests/test_app.py::test_log_adherence_invalid_input[payload2] PASSED     [ 56%]
+tests/test_app.py::test_log_adherence_invalid_input[payload3] PASSED     [ 58%]
+tests/test_app.py::test_log_adherence_invalid_input[payload4] PASSED     [ 60%]
+tests/test_app.py::test_bmi_categories[175-50-Underweight] PASSED        [ 61%]
+tests/test_app.py::test_bmi_categories[175-68-Normal] PASSED             [ 63%]
+tests/test_app.py::test_bmi_categories[175-85-Overweight] PASSED         [ 65%]
+tests/test_app.py::test_bmi_categories[175-100-Obese] PASSED             [ 66%]
+tests/test_app.py::test_bmi_invalid_input[payload0] PASSED               [ 68%]
+tests/test_app.py::test_bmi_invalid_input[payload1] PASSED               [ 70%]
+tests/test_app.py::test_bmi_invalid_input[payload2] PASSED               [ 71%]
+tests/test_app.py::test_bmi_invalid_input[payload3] PASSED               [ 73%]
+tests/test_app.py::test_bmi_invalid_input[payload4] PASSED               [ 75%]
+tests/test_app.py::test_log_and_fetch_workouts PASSED                    [ 76%]
+tests/test_app.py::test_workouts_invalid_input[payload0] PASSED          [ 78%]
+tests/test_app.py::test_workouts_invalid_input[payload1] PASSED          [ 80%]
+tests/test_app.py::test_workouts_invalid_input[payload2] PASSED          [ 81%]
+tests/test_app.py::test_log_and_fetch_metrics_syncs_client_weight PASSED [ 83%]
+tests/test_app.py::test_metrics_invalid_input[payload0] PASSED           [ 85%]
+tests/test_app.py::test_metrics_invalid_input[payload1] PASSED           [ 86%]
+tests/test_app.py::test_metrics_invalid_input[payload2] PASSED           [ 88%]
+tests/test_app.py::test_health_and_version_endpoints PASSED              [ 90%]
+tests/test_app.py::test_membership_get_and_update PASSED                 [ 91%]
+tests/test_app.py::test_membership_validation_and_not_found PASSED       [ 93%]
+tests/test_app.py::test_client_summary_aggregation PASSED                [ 95%]
+tests/test_app.py::test_client_summary_not_found PASSED                  [ 96%]
+tests/test_app.py::test_recommend_program_by_goal_and_bmi PASSED         [ 98%]
+tests/test_app.py::test_recommend_program_not_found_and_underweight PASSED [100%]
+
+============================== 60 passed in 1.77s ==============================
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push to Registry)
+[Pipeline] sh
++ docker push localhost:5001/aceest-fitness:v3.0.0
+The push refers to repository [localhost:5001/aceest-fitness]
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+c00b102eb659: Waiting
+0de886155a10: Waiting
+f58654e6b920: Waiting
+582ec8997c7b: Waiting
+40748add9f4f: Layer already exists
+ac4f3e55c849: Layer already exists
+03bf319e97a9: Layer already exists
+7cb68d39cd28: Layer already exists
+0de886155a10: Pushed
+92014262a4b0: Waiting
+92014262a4b0: Waiting
+92014262a4b0: Waiting
+c00b102eb659: Pushed
+f58654e6b920: Pushed
+582ec8997c7b: Pushed
+92014262a4b0: Pushed
+v3.0.0: digest: sha256:c6f493cc4c569b9b5c063453413b2659266a83eacec3e0c2849ffe885b548dad size: 2270
++ docker push localhost:5001/aceest-fitness:latest
+The push refers to repository [localhost:5001/aceest-fitness]
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+03bf319e97a9: Waiting
+03bf319e97a9: Waiting
+7cb68d39cd28: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+ac4f3e55c849: Layer already exists
+03bf319e97a9: Layer already exists
+0de886155a10: Layer already exists
+c00b102eb659: Layer already exists
+92014262a4b0: Layer already exists
+7cb68d39cd28: Layer already exists
+40748add9f4f: Layer already exists
+f58654e6b920: Layer already exists
+582ec8997c7b: Layer already exists
+latest: digest: sha256:c6f493cc4c569b9b5c063453413b2659266a83eacec3e0c2849ffe885b548dad size: 2270
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy & Verify Kubernetes)
+[Pipeline] sh
++ kubectl cluster-info
+Stage "Deploy & Verify Kubernetes" skipped due to when conditional
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
++ docker rmi aceest-fitness:test-4
+Untagged: aceest-fitness:test-4
+Deleted: sha256:10d594d76474616621020568ec65e35c390e53266d5073fe9b448ea4f4f6696e
+Deleted: sha256:e3fba925809dcfc097be75b7c1e4b0642d4e8f172ebabc3effbea4bab066bdd6
+Deleted: sha256:cad6a0057c3b2781fdbee00ae809de46d3a2972d7a5f64fbe3ba8f9f7db14b9a
+Deleted: sha256:732e006efc4d5f59a7f20b80bcb82fe4cf0a0430d338cde379890188e21c634c
+Deleted: sha256:8ca9392c8b809401887c12d1466f267b0fcfe2b3d7ebc7afe0aff5078d8100f7
+Deleted: sha256:1be915bcfbe912cace7d46437210e841192277712f2da965573fc900ea03da76
+Deleted: sha256:14f4734fcf7109977eb4337a3b540842d6a5c2ac8f3c289d8f1a55e20579a8a3
+Deleted: sha256:ca3157255a497498102d1145a4a943bd8f54564bbe2d9f17f588748a6061bb81
+Deleted: sha256:af7442e7dd40f08f2a5f46ace851754ec84418f4687ec64f108cfd5827ad7c0a
+Deleted: sha256:bdcc8024131f0d664624b3f9fd742e38eceb99e36df0784d908285caf4252bc5
+Deleted: sha256:bf81d055c6596268aae1d7286a9e65e35839bc6ab359edda7eed18caf1ccc5cf
+Deleted: sha256:ae6f11efebe6d434c3f6711be5b65cb290c216d55f88c751fd08c9880a326d85
+Deleted: sha256:14d12344d0043bdffbab51e81181158ae747daa46d0fe195d6999634665b8970
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

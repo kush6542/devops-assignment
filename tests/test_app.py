@@ -296,3 +296,103 @@ def test_log_and_fetch_metrics_syncs_client_weight(client):
 def test_metrics_invalid_input(client, payload):
     res = client.post("/metrics", json=payload)
     assert res.status_code == 400
+
+
+def test_health_and_version_endpoints(client):
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.get_json()["database"] == "connected"
+
+    ver = client.get("/version")
+    assert ver.status_code == 200
+    assert ver.get_json()["version"] == my_app.APP_VERSION
+    assert ver.headers.get("X-App-Variant") == my_app.APP_VARIANT
+
+
+def test_membership_get_and_update(client):
+    client.post(
+        "/clients",
+        json={
+            "name": "Kiran",
+            "program": "Beginner (BG)",
+            "membership_status": "Active",
+            "membership_end": "2027-01-01",
+        },
+    )
+    res = client.get("/clients/Kiran/membership")
+    assert res.status_code == 200
+    assert res.get_json()["membership_status"] == "Active"
+
+    upd = client.put(
+        "/clients/Kiran/membership",
+        json={"membership_status": "Paused", "membership_end": "2027-02-01"},
+    )
+    assert upd.status_code == 200
+    assert upd.get_json()["membership_status"] == "Paused"
+    assert upd.get_json()["membership_end"] == "2027-02-01"
+
+
+def test_membership_validation_and_not_found(client):
+    assert client.get("/clients/Ghost/membership").status_code == 404
+    client.post("/clients", json={"name": "Kiran", "program": "Beginner (BG)"})
+    assert client.put("/clients/Kiran/membership", json={"membership_status": "VIP"}).status_code == 400
+    bad_status = {"name": "Kiran", "program": "Beginner (BG)", "membership_status": "VIP"}
+    assert client.post("/clients", json=bad_status).status_code == 400
+    assert client.post("/clients", json={"name": "Kiran", "program": "Beginner (BG)", "target_weight": -1}).status_code == 400
+
+
+def test_client_summary_aggregation(client):
+    client.post(
+        "/clients",
+        json={
+            "name": "Neha",
+            "height": 165,
+            "weight": 62,
+            "program": "Fat Loss (FL)",
+            "target_weight": 58,
+            "target_adherence": 90,
+        },
+    )
+    client.post(
+        "/workouts",
+        json={"client_name": "Neha", "date": "2026-11-28", "workout_type": "HIIT", "duration_min": 30},
+    )
+    client.post(
+        "/workouts",
+        json={"client_name": "Neha", "date": "2026-11-29", "workout_type": "Strength", "duration_min": 45},
+    )
+    client.post("/progress", json={"client_name": "Neha", "week": "Week 1", "adherence": 80})
+    client.post("/progress", json={"client_name": "Neha", "week": "Week 2", "adherence": 90})
+
+    res = client.get("/clients/Neha/summary")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["workouts_logged"] == 2
+    assert body["total_workout_minutes"] == 75
+    assert body["weeks_tracked"] == 2
+    assert body["average_adherence"] == 85.0
+    assert body["bmi"]["category"] == "Normal"
+
+
+def test_client_summary_not_found(client):
+    assert client.get("/clients/Nobody/summary").status_code == 404
+
+
+def test_recommend_program_by_goal_and_bmi(client):
+    client.post("/clients", json={"name": "Dev", "height": 170, "weight": 85, "program": "Beginner (BG)"})
+    rec_bmi = client.post("/clients/Dev/recommend", json={"apply": True})
+    assert rec_bmi.status_code == 200
+    assert rec_bmi.get_json()["recommended_program"] == "Fat Loss (FL)"
+    assert client.get("/clients/Dev").get_json()["program"] == "Fat Loss (FL)"
+
+    rec_goal = client.post("/clients/Dev/recommend", json={"goal": "muscle_gain", "apply": False})
+    assert rec_goal.status_code == 200
+    assert rec_goal.get_json()["recommended_program"] == "Muscle Gain (MG)"
+    assert client.get("/clients/Dev").get_json()["program"] == "Fat Loss (FL)"
+
+
+def test_recommend_program_not_found_and_underweight(client):
+    assert client.post("/clients/Missing/recommend", json={}).status_code == 404
+    client.post("/clients", json={"name": "Thin", "height": 180, "weight": 52, "program": "Beginner (BG)"})
+    res = client.post("/clients/Thin/recommend", json={})
+    assert res.get_json()["recommended_program"] == "Muscle Gain (MG)"

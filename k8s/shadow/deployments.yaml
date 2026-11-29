@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-shadow-primary
+  namespace: aceest
+  labels:
+    app: aceest-shadow
+    role: primary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aceest-shadow
+      role: primary
+  template:
+    metadata:
+      labels:
+        app: aceest-shadow
+        role: primary
+    spec:
+      containers:
+        - name: aceest
+          image: aceest-fitness:v2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VARIANT
+              value: "shadow-primary"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-shadow-v3
+  namespace: aceest
+  labels:
+    app: aceest-shadow
+    role: shadow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aceest-shadow
+      role: shadow
+  template:
+    metadata:
+      labels:
+        app: aceest-shadow
+        role: shadow
+    spec:
+      containers:
+        - name: aceest
+          image: aceest-fitness:v3.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VARIANT
+              value: "shadow-mirror"
+          command:
+            [
+              "gunicorn",
+              "--bind",
+              "0.0.0.0:5000",
+              "--workers",
+              "2",
+              "--access-logfile",
+              "-",
+              "ACEest_Fitness:app",
+            ]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"

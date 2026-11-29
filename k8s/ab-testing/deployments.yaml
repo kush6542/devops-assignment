@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-ab-a
+  namespace: aceest
+  labels:
+    app: aceest-ab
+    variant: A
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aceest-ab
+      variant: A
+  template:
+    metadata:
+      labels:
+        app: aceest-ab
+        variant: A
+    spec:
+      containers:
+        - name: aceest
+          image: aceest-fitness:v2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VARIANT
+              value: "A"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-ab-b
+  namespace: aceest
+  labels:
+    app: aceest-ab
+    variant: B
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aceest-ab
+      variant: B
+  template:
+    metadata:
+      labels:
+        app: aceest-ab
+        variant: B
+    spec:
+      containers:
+        - name: aceest
+          image: aceest-fitness:v3.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VARIANT
+              value: "B"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"

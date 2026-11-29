@@ -1,0 +1,46 @@
+services:
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: aceest-sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+    networks:
+      - ci-net
+
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
+    container_name: aceest-jenkins
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      - SONAR_HOST_URL=http://sonarqube:9000
+      - DOCKER_REGISTRY=localhost:5001
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workspace-repo:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - sonarqube
+    networks:
+      - ci-net
+
+volumes:
+  sonarqube_data:
+  sonarqube_logs:
+  jenkins_home:
+
+networks:
+  ci-net:
+    driver: bridge

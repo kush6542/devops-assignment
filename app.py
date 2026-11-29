@@ -9,18 +9,23 @@ DB_NAME = os.getenv("ACEEST_DB", "aceest_fitness.db")
 APP_VERSION = os.getenv("APP_VERSION", "3.0.0")
 APP_VARIANT = os.getenv("APP_VARIANT", "stable")
 
+PROGRAM_FAT_LOSS = "Fat Loss (FL)"
+PROGRAM_MUSCLE_GAIN = "Muscle Gain (MG)"
+PROGRAM_BEGINNER = "Beginner (BG)"
+ERR_CLIENT_NOT_FOUND = "client not found"
+
 PROGRAM_FACTORS = {
-    "Fat Loss (FL)": {
+    PROGRAM_FAT_LOSS: {
         "factor": 22,
         "workout": "Mon: Squat 5x5, Tue: Assault Bike 20min, Wed: Bench, Thu: Deadlift, Fri: Cardio",
         "diet": "Egg whites, grilled chicken, brown rice, fish curry (~2000 kcal)",
     },
-    "Muscle Gain (MG)": {
+    PROGRAM_MUSCLE_GAIN: {
         "factor": 35,
         "workout": "Mon: Squat 5x5, Tue: Bench 5x5, Wed: Deadlift 4x6, Thu: Front Squat, Fri: Press",
         "diet": "Eggs, PB oats, chicken biryani, mutton curry (~3200 kcal)",
     },
-    "Beginner (BG)": {
+    PROGRAM_BEGINNER: {
         "factor": 26,
         "workout": "Circuit: Air Squats, Ring Rows, Push-ups for form mastery",
         "diet": "Balanced meals (Idli, Dosa, Dal, Rice) with 120g protein",
@@ -36,9 +41,9 @@ BMI_CATEGORIES = (
 VALID_MEMBERSHIP_STATUSES = {"Active", "Paused", "Expired"}
 
 GOAL_PROGRAM_MAP = {
-    "fat_loss": "Fat Loss (FL)",
-    "muscle_gain": "Muscle Gain (MG)",
-    "beginner": "Beginner (BG)",
+    "fat_loss": PROGRAM_FAT_LOSS,
+    "muscle_gain": PROGRAM_MUSCLE_GAIN,
+    "beginner": PROGRAM_BEGINNER,
 }
 
 
@@ -47,6 +52,12 @@ def get_db():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _fetch_client_row(cursor, name):
+    """Fetch a single client row by name."""
+    cursor.execute("SELECT * FROM clients WHERE name = ?", (name,))
+    return cursor.fetchone()
 
 
 def _ensure_column(cursor, table, column, definition):
@@ -354,12 +365,11 @@ def get_client_by_name(name):
     """Fetch a single client profile by name."""
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT * FROM clients WHERE name = ?", (name,))
-    row = c.fetchone()
+    row = _fetch_client_row(c, name)
     conn.close()
 
     if not row:
-        return jsonify({"error": "client not found"}), 404
+        return jsonify({"error": ERR_CLIENT_NOT_FOUND}), 404
     return jsonify(dict(row)), 200
 
 
@@ -373,7 +383,7 @@ def manage_membership(name):
 
     if not row:
         conn.close()
-        return jsonify({"error": "client not found"}), 404
+        return jsonify({"error": ERR_CLIENT_NOT_FOUND}), 404
 
     if request.method == "GET":
         conn.close()
@@ -409,11 +419,10 @@ def get_client_summary(name):
     """Aggregate client profile, adherence average, workout totals, and BMI."""
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT * FROM clients WHERE name = ?", (name,))
-    client_row = c.fetchone()
+    client_row = _fetch_client_row(c, name)
     if not client_row:
         conn.close()
-        return jsonify({"error": "client not found"}), 404
+        return jsonify({"error": ERR_CLIENT_NOT_FOUND}), 404
 
     c.execute("SELECT COUNT(*) AS cnt, COALESCE(SUM(duration_min), 0) AS mins FROM workouts WHERE client_name = ?", (name,))
     w_stats = c.fetchone()
@@ -444,21 +453,20 @@ def recommend_program(name):
 
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT * FROM clients WHERE name = ?", (name,))
-    client_row = c.fetchone()
+    client_row = _fetch_client_row(c, name)
     if not client_row:
         conn.close()
-        return jsonify({"error": "client not found"}), 404
+        return jsonify({"error": ERR_CLIENT_NOT_FOUND}), 404
 
     recommended = GOAL_PROGRAM_MAP.get(goal)
     if not recommended:
         bmi_info = _compute_bmi(client_row["height"], client_row["weight"])
         if bmi_info and bmi_info["bmi"] >= 25.0:
-            recommended = "Fat Loss (FL)"
+            recommended = PROGRAM_FAT_LOSS
         elif bmi_info and bmi_info["bmi"] < 18.5:
-            recommended = "Muscle Gain (MG)"
+            recommended = PROGRAM_MUSCLE_GAIN
         else:
-            recommended = "Beginner (BG)"
+            recommended = PROGRAM_BEGINNER
 
     if apply_change:
         weight = client_row["weight"]

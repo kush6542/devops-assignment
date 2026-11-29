@@ -29,7 +29,7 @@ COPY requirements-dev.txt .
 RUN pip install -r requirements-dev.txt
 COPY tests/ tests/
 USER appuser
-CMD ["pytest", "tests/", "-v"]
+CMD ["pytest", "tests/", "-v", "-p", "no:cacheprovider"]
 
 # ---- runtime: default target, no test tooling ----
 FROM base AS runtime

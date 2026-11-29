@@ -152,7 +152,7 @@ raise SystemExit("Timed out waiting for SonarQube Quality Gate")
         }
         always {
             sh "docker rmi ${APP_NAME}:test-${BUILD_NUMBER} || true"
-            cleanWs()
+            deleteDir()
         }
     }
 }

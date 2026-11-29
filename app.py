@@ -1,4 +1,4 @@
-"""ACEest Fitness & Gym - Flask REST API (v2.0.0)."""
+"""ACEest Fitness & Gym - Flask REST API (v3.0.0)."""
 
 import os
 import sqlite3
@@ -6,7 +6,8 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 DB_NAME = os.getenv("ACEEST_DB", "aceest_fitness.db")
-APP_VERSION = os.getenv("APP_VERSION", "2.0.0")
+APP_VERSION = os.getenv("APP_VERSION", "3.0.0")
+APP_VARIANT = os.getenv("APP_VARIANT", "stable")
 
 PROGRAM_FACTORS = {
     "Fat Loss (FL)": {
@@ -31,6 +32,14 @@ BMI_CATEGORIES = (
     (25.0, "Normal", "Low risk if active and strong."),
     (30.0, "Overweight", "Moderate risk; focus on adherence and progressive activity."),
 )
+
+VALID_MEMBERSHIP_STATUSES = {"Active", "Paused", "Expired"}
+
+GOAL_PROGRAM_MAP = {
+    "fat_loss": "Fat Loss (FL)",
+    "muscle_gain": "Muscle Gain (MG)",
+    "beginner": "Beginner (BG)",
+}
 
 
 def get_db():
@@ -61,11 +70,22 @@ def init_db():
             height REAL,
             weight REAL,
             program TEXT NOT NULL,
-            calories INTEGER
+            calories INTEGER,
+            target_weight REAL,
+            target_adherence INTEGER,
+            membership_status TEXT DEFAULT 'Active',
+            membership_end TEXT
         )
         """
     )
-    _ensure_column(c, "clients", "height", "REAL")
+    for col, col_def in (
+        ("height", "REAL"),
+        ("target_weight", "REAL"),
+        ("target_adherence", "INTEGER"),
+        ("membership_status", "TEXT DEFAULT 'Active'"),
+        ("membership_end", "TEXT"),
+    ):
+        _ensure_column(c, "clients", col, col_def)
 
     c.execute(
         """
@@ -116,6 +136,17 @@ def _parse_positive_float(value, field_name):
     return parsed, None
 
 
+def _parse_optional_positive_float(body, key, err_msg=None):
+    """Parse an optional positive float from request body."""
+    val = body.get(key)
+    if val is None:
+        return None, None
+    parsed, err = _parse_positive_float(val, key)
+    if err:
+        return None, err_msg or err
+    return parsed, None
+
+
 def _classify_bmi(bmi):
     """Return (category, risk_note) matching ACEest baseline thresholds."""
     for threshold, category, risk in BMI_CATEGORIES:
@@ -124,13 +155,23 @@ def _classify_bmi(bmi):
     return "Obese", "Higher risk; prioritize fat loss, consistency, and supervision."
 
 
+def _compute_bmi(height_cm, weight_kg):
+    """Compute BMI dict when both height and weight are positive."""
+    if not height_cm or not weight_kg or height_cm <= 0 or weight_kg <= 0:
+        return None
+    bmi = round(weight_kg / ((height_cm / 100.0) ** 2), 1)
+    category, risk_note = _classify_bmi(bmi)
+    return {"bmi": bmi, "category": category, "risk_note": risk_note}
+
+
 init_db()
 
 
 @app.after_request
-def attach_version_header(response):
-    """Attach service version header for deployment verification."""
+def attach_version_headers(response):
+    """Attach service version and variant headers for deployment verification."""
     response.headers["X-App-Version"] = APP_VERSION
+    response.headers["X-App-Variant"] = APP_VARIANT
     return response
 
 
@@ -141,6 +182,34 @@ def home():
         "status": "healthy",
         "app": "ACEest Fitness Management",
         "version": APP_VERSION,
+        "variant": APP_VARIANT,
+    }), 200
+
+
+@app.route("/health", methods=["GET"])
+def health_check():
+    """Readiness/liveness probe validating database connectivity."""
+    try:
+        conn = get_db()
+        conn.execute("SELECT 1")
+        conn.close()
+    except sqlite3.Error as exc:
+        return jsonify({"status": "unhealthy", "error": str(exc), "version": APP_VERSION}), 503
+    return jsonify({
+        "status": "healthy",
+        "database": "connected",
+        "version": APP_VERSION,
+        "variant": APP_VARIANT,
+    }), 200
+
+
+@app.route("/version", methods=["GET"])
+def get_version():
+    """Return explicit service version and deployment variant."""
+    return jsonify({
+        "app": "ACEest Fitness Management",
+        "version": APP_VERSION,
+        "variant": APP_VARIANT,
     }), 200
 
 
@@ -191,15 +260,8 @@ def calculate_bmi():
     if err:
         return jsonify({"error": err}), 400
 
-    bmi = round(w_kg / ((h_cm / 100.0) ** 2), 1)
-    category, risk_note = _classify_bmi(bmi)
-    return jsonify({
-        "height_cm": h_cm,
-        "weight": w_kg,
-        "bmi": bmi,
-        "category": category,
-        "risk_note": risk_note,
-    }), 200
+    bmi_info = _compute_bmi(h_cm, w_kg)
+    return jsonify({"height_cm": h_cm, "weight": w_kg, **bmi_info}), 200
 
 
 @app.route("/clients", methods=["GET"])
@@ -219,44 +281,52 @@ def add_client():
     body = request.get_json() or {}
     name = body.get("name", "").strip()
     age = body.get("age")
-    height = body.get("height")
-    weight = body.get("weight")
     program = body.get("program")
+    membership_status = body.get("membership_status", "Active")
+    membership_end = body.get("membership_end")
+    target_adherence = body.get("target_adherence")
 
     if not name or not program:
         return jsonify({"error": "name and program cannot be empty"}), 400
     if program not in PROGRAM_FACTORS:
         return jsonify({"error": "invalid program name"}), 400
+    if membership_status not in VALID_MEMBERSHIP_STATUSES:
+        return jsonify({"error": "invalid membership_status"}), 400
 
-    h_val = None
-    if height is not None:
-        h_val, err = _parse_positive_float(height, "height")
-        if err:
-            return jsonify({"error": err}), 400
+    h_val, err = _parse_optional_positive_float(body, "height")
+    if err:
+        return jsonify({"error": err}), 400
+    w_val, err = _parse_optional_positive_float(body, "weight", "weight is invalid")
+    if err:
+        return jsonify({"error": err}), 400
+    tw_val, err = _parse_optional_positive_float(body, "target_weight")
+    if err:
+        return jsonify({"error": err}), 400
 
-    w_val = None
-    cal = None
-    if weight is not None:
-        w_val, err = _parse_positive_float(weight, "weight")
-        if err:
-            return jsonify({"error": "weight is invalid"}), 400
-        cal = int(w_val * PROGRAM_FACTORS[program]["factor"])
+    cal = int(w_val * PROGRAM_FACTORS[program]["factor"]) if w_val is not None else None
 
     conn = get_db()
     c = conn.cursor()
     try:
         c.execute(
             """
-            INSERT INTO clients (name, age, height, weight, program, calories)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO clients (
+                name, age, height, weight, program, calories,
+                target_weight, target_adherence, membership_status, membership_end
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(name) DO UPDATE SET
                 age=excluded.age,
                 height=COALESCE(excluded.height, clients.height),
                 weight=excluded.weight,
                 program=excluded.program,
-                calories=excluded.calories
+                calories=excluded.calories,
+                target_weight=COALESCE(excluded.target_weight, clients.target_weight),
+                target_adherence=COALESCE(excluded.target_adherence, clients.target_adherence),
+                membership_status=excluded.membership_status,
+                membership_end=COALESCE(excluded.membership_end, clients.membership_end)
             """,
-            (name, age, h_val, w_val, program, cal),
+            (name, age, h_val, w_val, program, cal, tw_val, target_adherence, membership_status, membership_end),
         )
         conn.commit()
     finally:
@@ -271,6 +341,10 @@ def add_client():
             "weight": w_val,
             "program": program,
             "calories": cal,
+            "target_weight": tw_val,
+            "target_adherence": target_adherence,
+            "membership_status": membership_status,
+            "membership_end": membership_end,
         },
     }), 201
 
@@ -287,6 +361,121 @@ def get_client_by_name(name):
     if not row:
         return jsonify({"error": "client not found"}), 404
     return jsonify(dict(row)), 200
+
+
+@app.route("/clients/<string:name>/membership", methods=["GET", "PUT"])
+def manage_membership(name):
+    """Check or update a client's membership status and renewal date."""
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT name, membership_status, membership_end FROM clients WHERE name = ?", (name,))
+    row = c.fetchone()
+
+    if not row:
+        conn.close()
+        return jsonify({"error": "client not found"}), 404
+
+    if request.method == "GET":
+        conn.close()
+        return jsonify({
+            "name": row["name"],
+            "membership_status": row["membership_status"] or "Active",
+            "membership_end": row["membership_end"],
+        }), 200
+
+    body = request.get_json() or {}
+    new_status = body.get("membership_status", row["membership_status"] or "Active")
+    new_end = body.get("membership_end", row["membership_end"])
+    if new_status not in VALID_MEMBERSHIP_STATUSES:
+        conn.close()
+        return jsonify({"error": "invalid membership_status"}), 400
+
+    c.execute(
+        "UPDATE clients SET membership_status = ?, membership_end = ? WHERE name = ?",
+        (new_status, new_end, name),
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({
+        "message": "membership updated",
+        "name": name,
+        "membership_status": new_status,
+        "membership_end": new_end,
+    }), 200
+
+
+@app.route("/clients/<string:name>/summary", methods=["GET"])
+def get_client_summary(name):
+    """Aggregate client profile, adherence average, workout totals, and BMI."""
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM clients WHERE name = ?", (name,))
+    client_row = c.fetchone()
+    if not client_row:
+        conn.close()
+        return jsonify({"error": "client not found"}), 404
+
+    c.execute("SELECT COUNT(*) AS cnt, COALESCE(SUM(duration_min), 0) AS mins FROM workouts WHERE client_name = ?", (name,))
+    w_stats = c.fetchone()
+    c.execute("SELECT AVG(adherence) AS avg_adh, COUNT(*) AS weeks FROM progress WHERE client_name = ?", (name,))
+    p_stats = c.fetchone()
+    conn.close()
+
+    client_dict = dict(client_row)
+    avg_adh = round(p_stats["avg_adh"], 1) if p_stats["avg_adh"] is not None else None
+    bmi_info = _compute_bmi(client_dict.get("height"), client_dict.get("weight"))
+
+    return jsonify({
+        "client": client_dict,
+        "workouts_logged": w_stats["cnt"],
+        "total_workout_minutes": w_stats["mins"],
+        "weeks_tracked": p_stats["weeks"],
+        "average_adherence": avg_adh,
+        "bmi": bmi_info,
+    }), 200
+
+
+@app.route("/clients/<string:name>/recommend", methods=["POST"])
+def recommend_program(name):
+    """Recommend a fitness program from goal or BMI and optionally apply it."""
+    body = request.get_json() or {}
+    goal = str(body.get("goal", "")).strip().lower()
+    apply_change = bool(body.get("apply", False))
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM clients WHERE name = ?", (name,))
+    client_row = c.fetchone()
+    if not client_row:
+        conn.close()
+        return jsonify({"error": "client not found"}), 404
+
+    recommended = GOAL_PROGRAM_MAP.get(goal)
+    if not recommended:
+        bmi_info = _compute_bmi(client_row["height"], client_row["weight"])
+        if bmi_info and bmi_info["bmi"] >= 25.0:
+            recommended = "Fat Loss (FL)"
+        elif bmi_info and bmi_info["bmi"] < 18.5:
+            recommended = "Muscle Gain (MG)"
+        else:
+            recommended = "Beginner (BG)"
+
+    if apply_change:
+        weight = client_row["weight"]
+        new_cal = int(weight * PROGRAM_FACTORS[recommended]["factor"]) if weight else None
+        c.execute(
+            "UPDATE clients SET program = ?, calories = ? WHERE name = ?",
+            (recommended, new_cal, name),
+        )
+        conn.commit()
+    conn.close()
+
+    return jsonify({
+        "name": name,
+        "recommended_program": recommended,
+        "applied": apply_change,
+        "details": PROGRAM_FACTORS[recommended],
+    }), 200
 
 
 @app.route("/progress", methods=["POST"])

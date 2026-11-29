@@ -1,14 +1,16 @@
 # ---- base: runtime deps only, shared by test and runtime stages ----
 FROM python:3.11-slim AS base
 
-ARG APP_VERSION=2.0.0
+ARG APP_VERSION=3.0.0
+ARG APP_VARIANT=stable
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     ACEEST_DB=/app/data/aceest_fitness.db \
-    APP_VERSION=${APP_VERSION}
+    APP_VERSION=${APP_VERSION} \
+    APP_VARIANT=${APP_VARIANT}
 
 WORKDIR /app
 
